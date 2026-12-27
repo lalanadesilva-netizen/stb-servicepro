@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -253,13 +254,8 @@
         </div>
         <div>
           <h1 class="text-xl font-black text-slate-900 tracking-tight">STB ServicePro</h1>
-          <p class="text-xs font-medium text-slate-500">Freesat Service Center — Anywhere Cloud & Network Login</p>
+          <p class="text-xs font-medium text-slate-500">Freesat Service Center Sign In</p>
         </div>
-      </div>
-
-      <div id="loginSyncStatus" class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-        <span>Connecting to Cloud & Central Database...</span>
       </div>
 
       <form id="loginForm" class="space-y-4">
@@ -430,26 +426,8 @@
           <div class="pt-1 text-xs flex flex-wrap items-center justify-between gap-1">
             <div><strong>STB Serial:</strong> <span id="lblSerial" class="font-mono font-bold">—</span></div>
           </div>
-        </div>
-
-        <div class="p-3 rounded-lg bg-slate-50 border border-slate-300">
-          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">FROM (SENDER):</div>
-          <div class="text-sm font-extrabold text-slate-900">Freesat Service Center</div>
-          <div class="text-xs font-semibold text-slate-800">No 86/4, Negombo Road, Kandana</div>
-        </div>
-
-        <div class="flex-1 p-3.5 rounded-lg border-2 border-slate-900 bg-white flex flex-col justify-between my-1">
-          <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-0.5">TO (RECEIVER / CUSTOMER):</div>
-            <div id="lblCustName" class="text-lg font-extrabold text-slate-900 leading-snug">—</div>
-            <div id="lblCustAddress" class="text-sm font-semibold text-slate-800 mt-1.5 whitespace-pre-line leading-snug">—</div>
-          </div>
-          <div class="mt-3 pt-2 border-t border-slate-300 space-y-1 text-xs">
-            <div><strong>Contact No:</strong> <span id="lblCustPhone" class="font-mono font-bold text-sm">—</span></div>
-            <div><strong>Return Courier:</strong> <span id="lblCourier" class="font-mono font-bold text-sm">—</span></div>
-            <div id="lblCourierBarcodeWrap" class="hidden pt-1 text-center">
-              <svg id="lblCourierBarcode" class="mx-auto max-w-full"></svg>
-            </div>
+          <div id="lblSerialBarcodeWrap" class="hidden pt-1 text-center">
+            <svg id="lblSerialBarcode" class="mx-auto max-w-full"></svg>
           </div>
         </div>
 
@@ -566,6 +544,43 @@
             <div id="quickCustomerDropdown" class="hidden absolute left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-slate-200 max-h-56 overflow-y-auto z-30"></div>
           </div>
 
+          <!-- Auto-Opened Previous STB Repair History Panel (Appears when a customer is selected) -->
+          <div id="customerRepairHistoryPanel" class="hidden rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200/80 pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-clock-rotate-left"></i>
+                </span>
+                <div>
+                  <div class="text-xs font-black text-slate-900">
+                    Previous STB History: <span id="histCustName" class="text-indigo-700">—</span>
+                    <span id="histCustBadge" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">0 Past STBs</span>
+                  </div>
+                  <div id="histCustMeta" class="text-[11px] text-slate-600 font-mono">—</div>
+                </div>
+              </div>
+              <button type="button" onclick="closeCustomerHistoryPanel()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[11px] font-bold">
+                <i class="fa-solid fa-xmark mr-1"></i>Hide History
+              </button>
+            </div>
+            <div id="histSerialChipsRow" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="overflow-x-auto rounded-xl border border-indigo-200/90 bg-white max-h-60 overflow-y-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-600">
+                  <tr>
+                    <th class="py-2 px-3">Ticket & In Date</th>
+                    <th class="py-2 px-3">STB Serial</th>
+                    <th class="py-2 px-3">Warranty</th>
+                    <th class="py-2 px-3">Reported Fault & Action</th>
+                    <th class="py-2 px-3">Status & Return</th>
+                    <th class="py-2 px-3 text-right">Quick</th>
+                  </tr>
+                </thead>
+                <tbody id="histRepairTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Customer Name *</label>
@@ -646,7 +661,17 @@
             </div>
             <div class="sm:col-span-2 lg:col-span-3">
               <label class="block text-xs font-bold text-slate-700 mb-1">Reported Fault *</label>
-              <input type="text" id="faultNotes" required autocomplete="off" placeholder="Type reported fault manually (e.g. No Power / Dead, No Signal, Boot Loop...)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              <input type="text" id="faultNotes" required autocomplete="off" placeholder="Type any reported fault manually or tap a quick fault below..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+              <div class="mt-2 flex flex-wrap items-center gap-1.5" id="quickFaultChips">
+                <span class="text-[11px] font-semibold text-slate-400 mr-1">Quick Tap:</span>
+                <button type="button" onclick="setIntakeFault('No Power')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-[11px] font-bold transition">No Power</button>
+                <button type="button" onclick="setIntakeFault('No Signal')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-[11px] font-bold transition">No Signal</button>
+                <button type="button" onclick="setIntakeFault('Boot Loop / Stuck on Logo')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-[11px] font-bold transition">Boot Loop</button>
+                <button type="button" onclick="setIntakeFault('No Display / HDMI Fault')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-[11px] font-bold transition">No Display</button>
+                <button type="button" onclick="setIntakeFault('Remote / IR Sensor Issue')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-[11px] font-bold transition">Remote / IR</button>
+                <button type="button" onclick="setIntakeFault('Software / Firmware Issue')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-[11px] font-bold transition">Software</button>
+                <button type="button" onclick="setIntakeFault('Rework')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-800 border border-amber-200 text-[11px] font-bold transition">Rework</button>
+              </div>
             </div>
           </div>
 
@@ -667,6 +692,14 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input type="text" id="ledgerSearchInput" oninput="renderRepairLogs(true)" placeholder="Search Serial, Customer, Ticket, Waybill..." class="w-60 rounded-xl border border-slate-300 px-3 py-1.5 text-xs" />
+            <select id="ledgerWarrantyFilter" onchange="renderRepairLogs(true)" class="rounded-xl border border-slate-300 bg-blue-50/60 text-blue-950 px-3 py-1.5 text-xs font-bold">
+              <option value="ALL">All Warranty Types</option>
+              <option value="In Warranty">In Warranty</option>
+              <option value="Warranty Expired">Warranty Expired</option>
+              <option value="Warranty Void">Warranty Void</option>
+              <option value="Beyond Economical Repair">Beyond Economical Repair</option>
+              <option value="Rework">Rework</option>
+            </select>
             <select id="ledgerStatusFilter" onchange="renderRepairLogs(true)" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold">
               <option value="ALL">All Statuses</option>
               <option value="In Repair">Pending / In Repair</option>
@@ -675,6 +708,12 @@
             <button type="button" onclick="openReturnLabelModal('')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
               <i class="fa-solid fa-print mr-1"></i>Print Labels
             </button>
+            <button type="button" id="btnOpenLedgerA4Queue" onclick="openLedgerA4QueueModal()" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold">
+              <i class="fa-solid fa-layer-group mr-1"></i>A4 Queue (<span id="ledgerQueueBadgeCount">0</span>)
+            </button>
+            <button type="button" id="btnPrintSelectedLedgerA4" onclick="printSelectedLedgerTicketsA4()" class="hidden px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs">
+              <i class="fa-solid fa-table-cells-large mr-1"></i>Print Selected A4 (<span id="selectedLedgerCount">0</span>)
+            </button>
           </div>
         </div>
 
@@ -682,6 +721,9 @@
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                <th class="py-3 px-2.5 w-9 text-center">
+                  <input type="checkbox" id="selectAllLedgerCheckbox" onchange="toggleSelectAllVisibleLedger(this.checked)" title="Select visible rows" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+                </th>
                 <th class="py-3 px-3">Ticket & Date</th>
                 <th class="py-3 px-3">Customer & Phone</th>
                 <th class="py-3 px-3">STB Serial & Model</th>
@@ -724,6 +766,17 @@
           <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
             <div class="text-xs font-bold text-blue-950">Pending / Ready Units (Click to select):</div>
             <div id="pendingUnitsQuickChips" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
+          </div>
+
+          <!-- Search & Select Any STB Serial / Customer for Dispatch -->
+          <div class="relative">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Search Any STB Serial / Customer / Ticket to Return:</label>
+            <div class="relative">
+              <input type="text" id="dispatchSerialSearchInput" autocomplete="off" oninput="handleDispatchSearchDropdown()" placeholder="Type STB Serial, Customer Name, or Ticket ID..."
+                class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm font-mono uppercase focus:ring-2 focus:ring-blue-500 outline-none" />
+              <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-2.5 text-sm"></i>
+            </div>
+            <div id="dispatchSerialDropdown" class="hidden absolute left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-slate-200 max-h-56 overflow-y-auto z-30"></div>
           </div>
 
           <form id="dispatchForm" class="space-y-4">
@@ -800,26 +853,8 @@
               </div>
               <div class="text-lg font-black tracking-tight text-slate-900 leading-none">RETURN PARCEL LABEL</div>
               <div class="pt-1 text-xs"><strong>STB Serial:</strong> <span id="liveLblSerial" class="font-mono font-bold">—</span></div>
-            </div>
-
-            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-300">
-              <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-500">FROM (SENDER):</div>
-              <div class="text-xs font-extrabold text-slate-900">Freesat Service Center</div>
-              <div class="text-[11px] font-semibold text-slate-800">No 86/4, Negombo Road, Kandana</div>
-            </div>
-
-            <div class="flex-1 p-3 rounded-lg border-2 border-slate-900 bg-white flex flex-col justify-between my-1">
-              <div>
-                <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-500 mb-0.5">TO (RECEIVER / CUSTOMER):</div>
-                <div id="liveLblCustName" class="text-base font-extrabold text-slate-900 leading-snug">—</div>
-                <div id="liveLblCustAddress" class="text-xs font-semibold text-slate-800 mt-1 whitespace-pre-line leading-snug">—</div>
-              </div>
-              <div class="mt-2 pt-2 border-t border-slate-300 space-y-1 text-xs">
-                <div><strong>Contact No:</strong> <span id="liveLblCustPhone" class="font-mono font-bold">—</span></div>
-                <div><strong>Return Courier:</strong> <span id="liveLblCourier" class="font-mono font-bold">—</span></div>
-                <div id="liveLblCourierBarcodeWrap" class="hidden pt-1 text-center">
-                  <svg id="liveLblCourierBarcode" class="mx-auto max-w-full"></svg>
-                </div>
+              <div id="liveLblSerialBarcodeWrap" class="hidden pt-1 text-center">
+                <svg id="liveLblSerialBarcode" class="mx-auto max-w-full"></svg>
               </div>
             </div>
 
@@ -1068,6 +1103,9 @@
             </button>
             <button type="button" onclick="copyShareableWorkspaceLink()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
               <i class="fa-solid fa-link mr-1"></i>Copy Anywhere Access Link
+            </button>
+            <button type="button" onclick="openFirestoreRulesModal()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition">
+              <i class="fa-solid fa-key mr-1"></i>Firestore Rules
             </button>
           </div>
           <p class="text-[11px] text-slate-500 leading-relaxed">
@@ -1364,6 +1402,73 @@
     </div>
   </div>
 
+  <!-- Firebase Firestore Rules Helper Modal -->
+  <div id="firestoreRulesModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Firebase Firestore Rules (Cloud Live Sync)</h3>
+          <p class="text-xs text-slate-500">Firebase Console → Firestore Database → Rules තුළ පහත code එක Paste කර Publish කරන්න</p>
+        </div>
+        <button type="button" onclick="closeFirestoreRulesModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <pre id="firestoreRulesCodeBlock" class="p-3.5 rounded-xl bg-slate-900 text-emerald-300 text-[11px] font-mono overflow-x-auto leading-relaxed select-all">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/{document=**} {
+      allow read, write: if true;
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.token.email)).data.role;
+    }
+
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.email == "lalanadesilva@googlemail.com" ||
+        request.auth.token.email == "admin@freesat.lk" ||
+        getUserRole() == "admin"
+      );
+    }
+
+    function isTech() {
+      return request.auth != null && (
+        request.auth.token.email == "tech@freesat.lk" ||
+        getUserRole() == "technician"
+      );
+    }
+
+    match /users/{email} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    match /inventory/{itemId} {
+      allow read: if request.auth != null;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isTech() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qty']) &&
+        request.resource.data.qty &lt;= resource.data.qty
+      );
+    }
+
+    match /repairs/{repairId} {
+      allow read: if request.auth != null;
+      allow create: if isAdmin() || isTech();
+      allow update, delete: if isAdmin();
+    }
+  }
+}</pre>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeFirestoreRulesModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100">Close</button>
+        <button type="button" onclick="copyFirestoreRulesToClipboard()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700">
+          <i class="fa-solid fa-copy mr-1"></i>Copy Firestore Rules
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================================================================== -->
   <!-- APPLICATION LOGIC (FIREBASE CHUNKED CLOUD SYNC + AUTO BACKUPS + LAN)  -->
   <!-- ===================================================================== -->
@@ -1456,6 +1561,7 @@
     let pendingExcelImport = null;
     let lastLoadedExcelRows = null;
     let batchPrintTicketIds = [];
+    let selectedLedgerTicketIds = new Set();
     let currentModalLabelTicketId = null;
 
     let autoBackupConfig = {
@@ -1470,8 +1576,15 @@
     function getWorkspaceAppId() {
       const urlParams = new URLSearchParams(window.location.search);
       const paramWs = urlParams.get('ws');
-      if (paramWs) return paramWs.trim();
-      return typeof __app_id !== 'undefined' ? __app_id : 'freesat-stb-servicepro-v1';
+      if (paramWs && paramWs.trim()) {
+        try { localStorage.setItem('stb_servicepro_saved_ws_v1', paramWs.trim()); } catch (e) {}
+        return paramWs.trim();
+      }
+      try {
+        const savedWs = localStorage.getItem('stb_servicepro_saved_ws_v1');
+        if (savedWs && savedWs.trim()) return savedWs.trim();
+      } catch (e) {}
+      return 'freesat-stb-servicepro-v1';
     }
 
     function getTodayISO() {
@@ -1614,9 +1727,6 @@
       return repairs.length !== beforeR || customers.length !== beforeC;
     }
 
-    // =========================================================================
-    // CHUNKED FIRESTORE HELPERS (BYPASSES 1MB SINGLE-DOC LIMIT FOR 5,000+ ROWS)
-    // =========================================================================
     function splitStringIntoChunks(str, maxBytes = 650000) {
       const chunks = [];
       for (let i = 0; i < str.length; i += maxBytes) {
@@ -1679,9 +1789,6 @@
       return null;
     }
 
-    // =========================================================================
-    // REPORTS, WARRANTY BREAKDOWN & A4 PDF / EXCEL EXPORT
-    // =========================================================================
     function handleReportFilterTypeChange() {
       const type = document.getElementById('reportFilterType').value;
       document.getElementById('reportMonthPicker').classList.toggle('hidden', type !== 'MONTH');
@@ -2106,9 +2213,6 @@
       showToast(`Customer "${newName}" updated across all records!`, 'success');
     });
 
-    // =========================================================================
-    // MERGE DUPLICATE CUSTOMERS (SAME NAME OR PHONE)
-    // =========================================================================
     function getDuplicateCustomerGroups() {
       const byNameMap = new Map();
       customers.forEach(c => {
@@ -2236,9 +2340,6 @@
       showToast(`Successfully merged ${totalMerged} duplicate customer profiles!`, 'success');
     }
 
-    // =========================================================================
-    // STORAGE, CLOUD SYNC & CENTRAL LAN DATABASE ENGINE
-    // =========================================================================
     function loadStateFromLocal() {
       try {
         const rawC = localStorage.getItem(STORAGE_KEY_CUSTOMERS);
@@ -2387,7 +2488,9 @@
           if (initialSnap.exists()) {
             const masterMeta = initialSnap.data();
             const remoteUpdatedAt = Number(masterMeta.updatedAt) || 0;
-            const localHasNewerData = (repairs.length > 0 || customers.length > 0) && localDataUpdatedAt > remoteUpdatedAt;
+            const remoteRepairCount = Number(masterMeta.repairCount) || 0;
+            const localIsEmpty = repairs.length === 0 && customers.length === 0;
+            const localHasNewerData = !localIsEmpty && localDataUpdatedAt > remoteUpdatedAt && repairs.length >= remoteRepairCount;
 
             if (localHasNewerData) {
               await saveState();
@@ -2403,7 +2506,7 @@
                 purgeBogusSummaryRecords();
                 saveStateToLocal(remoteUpdatedAt || Date.now());
                 lastSyncedPayloadHash = JSON.stringify({ c: customers.length, r: repairs.length, u: appUsers.length, t: remoteUpdatedAt });
-                if (currentUser) renderAll();
+                renderAll();
               }
             }
           } else if (repairs.length > 0 || customers.length > 0) {
@@ -2427,7 +2530,8 @@
           if (snap.exists() && !isApplyingRemoteSync && !isSavingToCloud && Date.now() >= suppressRemoteOverwriteUntil) {
             const meta = snap.data();
             const remoteUpdatedAt = Number(meta.updatedAt) || 0;
-            if (remoteUpdatedAt < localDataUpdatedAt) {
+            const localIsEmpty = repairs.length === 0 && customers.length === 0;
+            if (!localIsEmpty && remoteUpdatedAt < localDataUpdatedAt) {
               return;
             }
             const incomingHash = JSON.stringify({
@@ -2436,7 +2540,7 @@
               u: meta.users?.length,
               t: remoteUpdatedAt
             });
-            if (incomingHash !== lastSyncedPayloadHash) {
+            if (incomingHash !== lastSyncedPayloadHash || localIsEmpty) {
               try {
                 isApplyingRemoteSync = true;
                 const remote = await readChunkedStateFromFirestore(sdk, appId, meta);
@@ -2450,7 +2554,7 @@
                   purgeBogusSummaryRecords();
                   saveStateToLocal(remoteUpdatedAt || Date.now());
                   lastSyncedPayloadHash = incomingHash;
-                  if (currentUser) renderAll();
+                  renderAll();
                 }
               } catch (chunkErr) {
                 console.warn('Error assembling cloud chunks:', chunkErr);
@@ -2607,9 +2711,37 @@
       document.body.removeChild(ta);
     }
 
-    // =========================================================================
-    // AUTOMATIC & MANUAL BACKUP VAULT (CHUNKED FOR CLOUD SAFETY)
-    // =========================================================================
+    function openFirestoreRulesModal() {
+      const modal = document.getElementById('firestoreRulesModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFirestoreRulesModal() {
+      const modal = document.getElementById('firestoreRulesModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyFirestoreRulesToClipboard() {
+      const preEl = document.getElementById('firestoreRulesCodeBlock');
+      if (!preEl) return;
+      const rulesText = preEl.textContent || '';
+      const ta = document.createElement('textarea');
+      ta.value = rulesText;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Firestore Rules copied! Paste into Firebase Console → Rules & click Publish.', 'success');
+      } catch (e) {
+        showToast('Please select and copy the rules text manually.', 'warning');
+      }
+      document.body.removeChild(ta);
+    }
+
     function toggleAutoBackupSetting() {
       autoBackupConfig.enabled = document.getElementById('autoBackupEnabledToggle').checked;
       saveStateToLocal();
@@ -2835,9 +2967,6 @@
       event.target.value = '';
     }
 
-    // =========================================================================
-    // AUTHENTICATION, ROLE PERMISSIONS & TAB NAVIGATION
-    // =========================================================================
     document.getElementById('loginForm').addEventListener('submit', function(e) {
       e.preventDefault();
       const uname = document.getElementById('loginUsername').value.trim().toLowerCase();
@@ -3059,12 +3188,16 @@
       showToast('User account removed.', 'info');
     }
 
-    // =========================================================================
-    // TAB 1: INTAKE FORM, QUICK SEARCH & SERVICE LEDGER
-    // =========================================================================
     function updateModelSuggestions() {
       const el = document.getElementById('stbModelSuggestions');
       if (!el) return;
+    }
+
+    function setIntakeFault(faultText) {
+      const input = document.getElementById('faultNotes');
+      if (!input) return;
+      input.value = faultText;
+      input.focus();
     }
 
     function toggleIntakeWarrantyVoidCondition() {
@@ -3097,6 +3230,7 @@
       const dropdown = document.getElementById('quickCustomerDropdown');
       if (!q) {
         dropdown.classList.add('hidden');
+        closeCustomerHistoryPanel();
         return;
       }
       const matches = customers.filter(c =>
@@ -3108,15 +3242,111 @@
       if (matches.length === 0) {
         dropdown.innerHTML = `<div class="p-3 text-xs text-slate-500">No existing customer matched — fill details below to create new.</div>`;
       } else {
-        dropdown.innerHTML = matches.map(c => `
-          <button type="button" onclick="selectCustomerForIntake('${escapeHTML(c.id)}')" class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 border-b border-slate-100 last:border-0 transition">
-            <div class="text-xs font-bold text-slate-900">${escapeHTML(c.name)} <span class="font-mono text-blue-700 ml-1">${escapeHTML(c.phone)}</span></div>
-            <div class="text-[11px] text-slate-500 truncate">${escapeHTML(c.address)}</div>
-          </button>
-        `).join('');
+        dropdown.innerHTML = matches.map(c => {
+          const pastCount = repairs.filter(r =>
+            r.customerId === c.id ||
+            (c.name && (r.customerName || '').trim().toLowerCase() === c.name.trim().toLowerCase())
+          ).length;
+          return `
+            <button type="button" onclick="selectCustomerForIntake('${escapeHTML(c.id)}')" class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 border-b border-slate-100 last:border-0 transition flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900">${escapeHTML(c.name)} <span class="font-mono text-blue-700 ml-1">${escapeHTML(c.phone)}</span></div>
+                <div class="text-[11px] text-slate-500 truncate">${escapeHTML(c.address)}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 shrink-0">${pastCount} STB</span>
+            </button>
+          `;
+        }).join('');
       }
       dropdown.classList.remove('hidden');
     });
+
+    function closeCustomerHistoryPanel() {
+      const panel = document.getElementById('customerRepairHistoryPanel');
+      if (panel) panel.classList.add('hidden');
+    }
+
+    function renderCustomerHistoryPanel(customer) {
+      const panel = document.getElementById('customerRepairHistoryPanel');
+      const tbody = document.getElementById('histRepairTableBody');
+      const chipsRow = document.getElementById('histSerialChipsRow');
+      if (!panel || !tbody || !customer) return;
+
+      const normName = (customer.name || '').trim().toLowerCase();
+      const custRepairs = repairs.filter(r =>
+        r.customerId === customer.id ||
+        (normName && (r.customerName || '').trim().toLowerCase() === normName)
+      );
+
+      const allSerials = Array.from(new Set([
+        ...(customer.serials || []).map(formatStbSerial).filter(Boolean),
+        ...custRepairs.map(r => formatStbSerial(r.stbSerial)).filter(Boolean)
+      ]));
+
+      document.getElementById('histCustName').textContent = customer.name || '—';
+      document.getElementById('histCustBadge').textContent = `${custRepairs.length} Past Ticket${custRepairs.length === 1 ? '' : 's'} • ${allSerials.length} Serial${allSerials.length === 1 ? '' : 's'}`;
+      document.getElementById('histCustMeta').textContent = `Tel: ${customer.phone || 'N/A'}  |  Address: ${customer.address || 'Not Specified'}`;
+
+      if (chipsRow) {
+        if (allSerials.length > 0) {
+          chipsRow.innerHTML = `
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-900 mr-1">Past Serials:</span>
+            ${allSerials.map(sn => `
+              <span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-200 font-mono text-[11px] font-bold text-indigo-800">${escapeHTML(sn)}</span>
+            `).join('')}
+          `;
+        } else {
+          chipsRow.innerHTML = `<span class="text-[11px] text-slate-500">No previous STB serials recorded for this customer.</span>`;
+        }
+      }
+
+      if (custRepairs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">No previous STB repair records found.</td></tr>`;
+      } else {
+        tbody.innerHTML = custRepairs.map(r => {
+          const wNorm = normalizeWarrantyCategory(r.warrantyStatus);
+          const wBadge = wNorm === 'In Warranty'
+            ? 'bg-blue-100 text-blue-800'
+            : wNorm === 'Warranty Expired'
+              ? 'bg-amber-100 text-amber-800'
+              : wNorm === 'Warranty Void'
+                ? 'bg-rose-100 text-rose-800'
+                : 'bg-slate-200 text-slate-800';
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 whitespace-nowrap">
+                <div class="font-mono font-bold text-slate-900">${escapeHTML(r.ticketId)}</div>
+                <div class="text-[10px] font-mono text-slate-500">${escapeHTML(r.dateReceived || '—')}</div>
+              </td>
+              <td class="py-2 px-3 whitespace-nowrap">
+                <div class="font-mono font-bold text-indigo-700">${escapeHTML(r.stbSerial || '—')}</div>
+                <div class="text-[10px] text-slate-500">${escapeHTML([r.stbBrand, r.stbModel].filter(Boolean).join(' '))}</div>
+              </td>
+              <td class="py-2 px-3 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${wBadge}">${escapeHTML(wNorm)}</span>
+                ${r.warrantyVoidReason ? `<div class="text-[10px] text-rose-700 mt-0.5">${escapeHTML(r.warrantyVoidReason)}</div>` : ''}
+              </td>
+              <td class="py-2 px-3">
+                <div class="font-medium text-slate-800">${escapeHTML(r.faultNotes || '—')}</div>
+                ${r.actionTaken ? `<div class="text-[10px] text-indigo-700">→ ${escapeHTML(r.actionTaken)}</div>` : ''}
+              </td>
+              <td class="py-2 px-3 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'Returned' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${escapeHTML(r.status || 'In Repair')}
+                </span>
+                ${r.dateDispatched ? `<div class="text-[10px] font-mono text-emerald-700 mt-0.5">Out: ${escapeHTML(r.dateDispatched)}</div>` : ''}
+              </td>
+              <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
+                <button type="button" onclick="openEditTicketModal('${escapeHTML(r.ticketId)}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-bold">Edit</button>
+                <button type="button" onclick="openReturnLabelModal('${escapeHTML(r.ticketId)}')" class="px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold">Label</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      panel.classList.remove('hidden');
+    }
 
     function selectCustomerForIntake(custId) {
       const c = customers.find(x => x.id === custId);
@@ -3127,6 +3357,7 @@
       document.getElementById('custAddress').value = c.address || '';
       document.getElementById('quickCustomerDropdown').classList.add('hidden');
       document.getElementById('quickCustomerSearch').value = c.name || '';
+      renderCustomerHistoryPanel(c);
       const serialInput = document.getElementById('stbSerial');
       serialInput.value = '';
       serialInput.focus();
@@ -3137,6 +3368,7 @@
       document.getElementById('selectedCustomerId').value = '';
       document.getElementById('dateReceived').value = getTodayISO();
       document.getElementById('intakeWarrantyVoidContainer').classList.add('hidden');
+      closeCustomerHistoryPanel();
       const otherInput = document.getElementById('otherAccessoriesInput');
       if (otherInput) {
         otherInput.classList.add('hidden');
@@ -3225,6 +3457,60 @@
       renderRepairLogs(false);
     }
 
+    function toggleLedgerTicketSelection(ticketId, checked) {
+      if (!ticketId) return;
+      if (checked) {
+        selectedLedgerTicketIds.add(ticketId);
+      } else {
+        selectedLedgerTicketIds.delete(ticketId);
+      }
+      updateSelectedLedgerToolbarUI();
+    }
+
+    function toggleSelectAllVisibleLedger(checked) {
+      const checkboxes = document.querySelectorAll('#repairLedgerBody input[type="checkbox"][data-ticket-id]');
+      checkboxes.forEach(cb => {
+        const tid = cb.getAttribute('data-ticket-id');
+        cb.checked = checked;
+        if (tid) {
+          if (checked) selectedLedgerTicketIds.add(tid);
+          else selectedLedgerTicketIds.delete(tid);
+        }
+      });
+      updateSelectedLedgerToolbarUI();
+    }
+
+    function updateSelectedLedgerToolbarUI() {
+      const btn = document.getElementById('btnPrintSelectedLedgerA4');
+      const countEl = document.getElementById('selectedLedgerCount');
+      const selectAllCb = document.getElementById('selectAllLedgerCheckbox');
+      if (countEl) countEl.textContent = selectedLedgerTicketIds.size;
+      if (btn) btn.classList.toggle('hidden', selectedLedgerTicketIds.size === 0);
+
+      const checkboxes = Array.from(document.querySelectorAll('#repairLedgerBody input[type="checkbox"][data-ticket-id]'));
+      if (selectAllCb) {
+        if (checkboxes.length === 0) {
+          selectAllCb.checked = false;
+          selectAllCb.indeterminate = false;
+        } else {
+          const allChecked = checkboxes.every(cb => cb.checked);
+          const someChecked = checkboxes.some(cb => cb.checked);
+          selectAllCb.checked = allChecked;
+          selectAllCb.indeterminate = !allChecked && someChecked;
+        }
+      }
+    }
+
+    function printSelectedLedgerTicketsA4() {
+      if (selectedLedgerTicketIds.size === 0) {
+        showToast('Please tick one or more STB tickets in the ledger first.', 'warning');
+        return;
+      }
+      batchPrintTicketIds = Array.from(selectedLedgerTicketIds);
+      renderBatchQueueUI();
+      printBatchA4Labels();
+    }
+
     function renderRepairLogs(resetPage = false) {
       if (resetPage) ledgerCurrentPage = 1;
       const tbody = document.getElementById('repairLedgerBody');
@@ -3232,9 +3518,11 @@
 
       const q = (document.getElementById('ledgerSearchInput')?.value || '').trim().toLowerCase();
       const statusFilter = document.getElementById('ledgerStatusFilter')?.value || 'ALL';
+      const warrantyFilter = document.getElementById('ledgerWarrantyFilter')?.value || 'ALL';
 
       const filtered = repairs.filter(r => {
         if (statusFilter !== 'ALL' && r.status !== statusFilter) return false;
+        if (warrantyFilter !== 'ALL' && normalizeWarrantyCategory(r.warrantyStatus) !== warrantyFilter) return false;
         if (!q) return true;
         return (
           (r.stbSerial || '').toLowerCase().includes(q) ||
@@ -3254,7 +3542,8 @@
       document.getElementById('ledgerPageBadge').textContent = `Page ${ledgerCurrentPage} / ${totalPages}`;
 
       if (slice.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">No repair tickets found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No repair tickets found.</td></tr>`;
+        updateSelectedLedgerToolbarUI();
         return;
       }
 
@@ -3267,8 +3556,12 @@
             : wNorm === 'Warranty Void'
               ? 'bg-rose-100 text-rose-800'
               : 'bg-slate-200 text-slate-800';
+        const isChecked = selectedLedgerTicketIds.has(r.ticketId);
         return `
-          <tr class="hover:bg-slate-50">
+          <tr class="hover:bg-slate-50 ${isChecked ? 'bg-amber-50/50' : ''}">
+            <td class="py-3 px-2.5 text-center">
+              <input type="checkbox" data-ticket-id="${escapeHTML(r.ticketId)}" ${isChecked ? 'checked' : ''} onchange="toggleLedgerTicketSelection('${escapeHTML(r.ticketId)}', this.checked)" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+            </td>
             <td class="py-3 px-3 whitespace-nowrap">
               <div class="font-mono font-bold text-slate-900">${escapeHTML(r.ticketId)}</div>
               <div class="text-[11px] font-mono text-slate-500">${escapeHTML(r.dateReceived)}</div>
@@ -3300,10 +3593,49 @@
               <button type="button" onclick="openReturnLabelModal('${escapeHTML(r.ticketId)}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold">
                 Label
               </button>
+              <button type="button" onclick="deleteRepairTicketPrompt('${escapeHTML(r.ticketId)}')" title="Delete Ticket" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 font-bold transition">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
             </td>
           </tr>
         `;
       }).join('');
+      updateSelectedLedgerToolbarUI();
+    }
+
+    function deleteRepairTicketPrompt(ticketId) {
+      const target = repairs.find(r => r.ticketId === ticketId);
+      if (!target) return;
+      document.getElementById('confirmModalTitle').textContent = `Delete Ticket ${target.ticketId}?`;
+      document.getElementById('confirmModalMessage').textContent =
+        `Are you sure you want to permanently delete ticket ${target.ticketId} (STB Serial: ${target.stbSerial || '—'}, Customer: ${target.customerName || '—'})?`;
+      confirmModalCallback = async () => {
+        const idx = repairs.findIndex(r => r.ticketId === ticketId);
+        if (idx === -1) return;
+        const removed = repairs[idx];
+        repairs.splice(idx, 1);
+        selectedLedgerTicketIds.delete(ticketId);
+        batchPrintTicketIds = batchPrintTicketIds.filter(id => id !== ticketId);
+
+        if (removed.customerId && removed.stbSerial) {
+          const hasOtherWithSameSerial = repairs.some(
+            r => r.customerId === removed.customerId && r.stbSerial === removed.stbSerial
+          );
+          if (!hasOtherWithSameSerial) {
+            const cust = customers.find(c => c.id === removed.customerId);
+            if (cust && Array.isArray(cust.serials)) {
+              cust.serials = cust.serials.filter(s => s !== removed.stbSerial);
+            }
+          }
+        }
+
+        await saveState();
+        renderAll();
+        showToast(`Ticket ${removed.ticketId} deleted!`, 'info');
+      };
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function openEditTicketModal(ticketId) {
@@ -3375,9 +3707,6 @@
       showToast(`Ticket ${r.ticketId} updated!`, 'success');
     });
 
-    // =========================================================================
-    // TAB 2: RETURN / DISPATCH & BARCODE RENDERING
-    // =========================================================================
     function renderBarcodeOnSvg(svgEl, wrapEl, codeText) {
       if (!svgEl || !wrapEl) return;
       const clean = String(codeText || '').trim().toUpperCase();
@@ -3400,19 +3729,18 @@
       }
     }
 
-    function renderDispatchWorkspace() {
-      const chipsEl = document.getElementById('pendingUnitsQuickChips');
-      if (!chipsEl) return;
-      const pending = repairs.filter(r => r.status !== 'Returned').slice(0, 40);
-      if (pending.length === 0) {
-        chipsEl.innerHTML = `<span class="text-xs text-slate-500">All units have been returned!</span>`;
-      } else {
-        chipsEl.innerHTML = pending.map(r => `
-          <button type="button" onclick="selectTicketForDispatch('${escapeHTML(r.ticketId)}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-600 hover:text-white text-slate-800 border border-blue-200 text-xs font-mono font-bold transition">
-            ${escapeHTML(r.stbSerial)} <span class="font-sans font-normal opacity-80">(${escapeHTML((r.customerName || '').slice(0, 14))})</span>
-          </button>
-        `).join('');
+    function updateLedgerQueueBadge() {
+      const badge = document.getElementById('ledgerQueueBadgeCount');
+      if (badge) badge.textContent = batchPrintTicketIds.length;
+    }
+
+    function openLedgerA4QueueModal() {
+      if (batchPrintTicketIds.length === 0 && selectedLedgerTicketIds.size > 0) {
+        batchPrintTicketIds = Array.from(selectedLedgerTicketIds);
       }
+      updateLedgerQueueBadge();
+      openReturnLabelModal(batchPrintTicketIds[0] || '');
+    }
       updateLiveWorkspaceLabel();
     }
 
@@ -3447,9 +3775,55 @@
 
     function clearDispatchForm() {
       document.getElementById('dispatchForm').reset();
+      const searchInp = document.getElementById('dispatchSerialSearchInput');
+      const dropEl = document.getElementById('dispatchSerialDropdown');
+      if (searchInp) searchInp.value = '';
+      if (dropEl) dropEl.classList.add('hidden');
       document.getElementById('dispTicketId').value = '';
       document.getElementById('dispDate').value = getTodayISO();
       updateLiveWorkspaceLabel();
+    }
+
+    function handleDispatchSearchDropdown() {
+      const inp = document.getElementById('dispatchSerialSearchInput');
+      const drop = document.getElementById('dispatchSerialDropdown');
+      if (!inp || !drop) return;
+      const q = inp.value.trim().toLowerCase();
+      if (!q) {
+        drop.classList.add('hidden');
+        return;
+      }
+      const matches = repairs.filter(r =>
+        (r.stbSerial || '').toLowerCase().includes(q) ||
+        (r.customerName || '').toLowerCase().includes(q) ||
+        (r.customerPhone || '').toLowerCase().includes(q) ||
+        (r.ticketId || '').toLowerCase().includes(q)
+      ).slice(0, 15);
+
+      if (matches.length === 0) {
+        drop.innerHTML = `<div class="p-3 text-xs text-slate-500">No matching STB serial or customer found.</div>`;
+      } else {
+        drop.innerHTML = matches.map(r => `
+          <button type="button" onclick="selectDispatchSearchItem('${escapeHTML(r.ticketId)}')" class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 border-b border-slate-100 last:border-0 text-xs flex items-center justify-between gap-2">
+            <div>
+              <span class="font-mono font-bold text-blue-700">${escapeHTML(r.stbSerial)}</span>
+              <span class="font-bold text-slate-900 ml-1.5">${escapeHTML(r.customerName)}</span>
+              <span class="text-[11px] text-slate-500 ml-1">(${escapeHTML(r.ticketId)})</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'Returned' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHTML(r.status)}</span>
+          </button>
+        `).join('');
+      }
+      drop.classList.remove('hidden');
+    }
+
+    function selectDispatchSearchItem(ticketId) {
+      selectTicketForDispatch(ticketId);
+      const r = repairs.find(x => x.ticketId === ticketId);
+      const inp = document.getElementById('dispatchSerialSearchInput');
+      const drop = document.getElementById('dispatchSerialDropdown');
+      if (inp && r) inp.value = `${r.stbSerial} — ${r.customerName}`;
+      if (drop) drop.classList.add('hidden');
     }
 
     function updateLiveWorkspaceLabel() {
@@ -3474,79 +3848,23 @@
         document.getElementById('liveLblCourierBarcodeWrap'),
         courierVal
       );
+      renderBarcodeOnSvg(
+        document.getElementById('liveLblSerialBarcode'),
+        document.getElementById('liveLblSerialBarcodeWrap'),
+        serialVal
+      );
     }
-
-    document.getElementById('dispatchForm').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      const ticketId = document.getElementById('dispTicketId').value;
-      const serial = formatStbSerial(document.getElementById('dispSerialInput').value);
-      let r = repairs.find(x => x.ticketId === ticketId) || repairs.find(x => x.stbSerial === serial);
-      if (!r) {
-        showToast('Please select a valid STB serial from the ledger first.', 'error');
-        return;
-      }
-
-      r.dateDispatched = document.getElementById('dispDate').value || getTodayISO();
-      r.customerName = document.getElementById('dispCustName').value.trim() || r.customerName;
-      r.customerPhone = formatMobileNumber(document.getElementById('dispCustPhone').value) || r.customerPhone;
-      r.customerAddress = document.getElementById('dispCustAddress').value.trim() || r.customerAddress;
-      r.returnCourier = document.getElementById('dispCourier').value.trim().toUpperCase();
-      r.newSerial = formatStbSerial(document.getElementById('dispNewSerial').value);
-      r.repairCharge = parseFloat(document.getElementById('dispCharge').value) || 0;
-      r.paymentStatus = document.getElementById('dispPaymentStatus').value;
-      r.actionTaken = document.getElementById('dispActionTaken').value.trim();
-      r.status = 'Returned';
-
-      await saveState();
-      renderAll();
-      showToast(`STB ${r.stbSerial} marked as Returned!`, 'success');
-    });
-
-    // =========================================================================
-    // PRINTABLE RETURN LABEL MODAL (SINGLE 4x6 & BATCH A4 4-PER-PAGE)
-    // =========================================================================
-    function openReturnLabelModal(ticketId) {
-      const target = repairs.find(r => r.ticketId === ticketId) || repairs[0];
-      if (target) {
-        populateSingleLabelModal(target);
-      }
-      renderBatchQueueUI();
-      const modal = document.getElementById('returnLabelModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeReturnLabelModal() {
-      const modal = document.getElementById('returnLabelModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function populateSingleLabelModal(r) {
-      if (!r) return;
-      currentModalLabelTicketId = r.ticketId;
-      document.getElementById('lblDate').textContent = r.dateDispatched || getTodayISO();
-      document.getElementById('lblSerial').textContent = r.stbSerial || '—';
-      document.getElementById('lblCustName').textContent = r.customerName || '—';
-      document.getElementById('lblCustAddress').textContent = r.customerAddress || '—';
-      document.getElementById('lblCustPhone').textContent = r.customerPhone || '—';
-      const courierVal = (r.returnCourier || '').trim().toUpperCase() || '—';
-      document.getElementById('lblCourier').textContent = courierVal;
-      document.getElementById('lblTicketId').textContent = r.ticketId || '—';
       renderBarcodeOnSvg(
         document.getElementById('lblCourierBarcode'),
         document.getElementById('lblCourierBarcodeWrap'),
         courierVal
       );
+      renderBarcodeOnSvg(
+        document.getElementById('lblSerialBarcode'),
+        document.getElementById('lblSerialBarcodeWrap'),
+        r.stbSerial || ''
+      );
     }
-
-    document.getElementById('labelSerialSearchInput').addEventListener('input', function() {
-      const q = this.value.trim().toLowerCase();
-      const dropdown = document.getElementById('labelSerialDropdown');
-      if (!q) {
-        dropdown.classList.add('hidden');
-        return;
-      }
       const matches = repairs.filter(r =>
         (r.stbSerial || '').toLowerCase().includes(q) ||
         (r.customerName || '').toLowerCase().includes(q) ||
@@ -3589,6 +3907,7 @@
       const badge = document.getElementById('batchQueueCountBadge');
       const chips = document.getElementById('batchQueueChipsModal');
       if (badge) badge.textContent = batchPrintTicketIds.length;
+      updateLedgerQueueBadge();
       if (!chips) return;
       if (batchPrintTicketIds.length === 0) {
         chips.innerHTML = `<span class="text-[11px] text-amber-800/80">No units queued yet. Click "+ Add Selected to A4 Batch" above.</span>`;
@@ -3636,6 +3955,7 @@
                 </div>
                 <div style="font-size:15px; font-weight:900; color:#0f172a;">RETURN PARCEL LABEL</div>
                 <div style="font-size:11px; margin-top:2px;"><strong>STB Serial:</strong> <span style="font-family:monospace; font-weight:800;">${escapeHTML(r.stbSerial)}</span></div>
+                ${r.stbSerial ? `<div style="text-align:center; margin-top:2px;"><svg id="batchSerialBc_${i + idx}" data-barcode="${escapeHTML(r.stbSerial)}" data-barcode-height="18"></svg></div>` : ''}
               </div>
               <div style="padding:6px 8px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; margin:6px 0;">
                 <div style="font-size:8px; font-weight:800; color:#64748b;">FROM (SENDER):</div>
@@ -3667,9 +3987,10 @@
       container.innerHTML = pagesHtml.join('');
       container.querySelectorAll('svg[data-barcode]').forEach(svg => {
         const code = svg.getAttribute('data-barcode');
+        const customH = parseInt(svg.getAttribute('data-barcode-height') || '26', 10);
         if (code && typeof JsBarcode !== 'undefined') {
           try {
-            JsBarcode(svg, code, { format: 'CODE128', width: 1.4, height: 26, displayValue: true, fontSize: 9, margin: 1 });
+            JsBarcode(svg, code, { format: 'CODE128', width: 1.35, height: customH, displayValue: true, fontSize: 8.5, margin: 1 });
           } catch (e) {}
         }
       });
@@ -3689,9 +4010,6 @@
       }, 600);
     }
 
-    // =========================================================================
-    // EXCEL IMPORT (.XLSX / .XLS / .CSV) — ADMIN ONLY
-    // =========================================================================
     function openExcelModal() {
       if (!currentUser || currentUser.role !== 'admin') {
         showToast('Access Denied: Only Admin can import Excel data.', 'error');
@@ -3984,9 +4302,6 @@
       pendingExcelImport = null;
     }
 
-    // =========================================================================
-    // CONFIRMATION MODAL & CLEAR ALL DATA (ADMIN ONLY)
-    // =========================================================================
     let confirmModalCallback = null;
 
     function closeConfirmModal() {
@@ -4022,9 +4337,6 @@
       modal.classList.add('flex');
     }
 
-    // =========================================================================
-    // MASTER RENDER & INITIALIZATION
-    // =========================================================================
     function renderKPIs() {
       const total = repairs.length;
       const returned = repairs.filter(r => r.status === 'Returned').length;
